@@ -1,0 +1,1063 @@
+{
+  "domains": {
+    "manipulation": {
+      "id": "manipulation",
+      "label": "上身操作",
+      "en": "Upper-body Manipulation",
+      "icon": "hand",
+      "xAxisLabel": "操作场景",
+      "yAxisLabel": "策略算法",
+      "desc": "横轴为精细操作任务场景，纵轴为视觉/触觉策略算法；支持同场景多算法对比与单算法跨任务评估。",
+      "scenarios": [
+        {
+          "name": "精密接插件插拔",
+          "tag": "接触丰富 · 亚毫米对准"
+        },
+        {
+          "name": "按键序列操作",
+          "tag": "长程时序 · 视觉定位"
+        },
+        {
+          "name": "非抓取翻转重定位",
+          "tag": "灵巧接触 · 动力学"
+        },
+        {
+          "name": "柔性线缆理顺",
+          "tag": "形变物体 · 遮挡鲁棒"
+        }
+      ],
+      "algorithms": [
+        {
+          "name": "Diffusion Policy",
+          "tag": "视觉动作扩散 · 单任务"
+        },
+        {
+          "name": "ACT (Action Chunking)",
+          "tag": "Transformer · 高频块预测"
+        },
+        {
+          "name": "VLA-SFT (通用大模型)",
+          "tag": "多视角 RGB + 语言指令"
+        },
+        {
+          "name": "World-Action + 触觉 RL",
+          "tag": "世界模型 + 视触觉后训练"
+        }
+      ]
+    },
+    "locomotion": {
+      "id": "locomotion",
+      "label": "运动控制",
+      "en": "Locomotion & Motion Control",
+      "icon": "footprints",
+      "xAxisLabel": "地形与扰动",
+      "yAxisLabel": "控制算法",
+      "desc": "横轴为复杂地形与外力扰动工况，纵轴为底层步态与运动控制算法。",
+      "scenarios": [
+        {
+          "name": "连续楼梯攀爬",
+          "tag": "高程突变 · 落脚点规划"
+        },
+        {
+          "name": "碎石与湿滑路面",
+          "tag": "低摩擦 · 接触打滑"
+        },
+        {
+          "name": "侧向外力冲击",
+          "tag": "抗扰恢复 · 质心稳定"
+        },
+        {
+          "name": "高速奔跑与急转",
+          "tag": "高动态 · 力矩极限"
+        }
+      ],
+      "algorithms": [
+        {
+          "name": "WBC-MPC (模型预测)",
+          "tag": "传统优化 · 精确动力学"
+        },
+        {
+          "name": "Isaac RL (PPO)",
+          "tag": "大规模并行强化学习"
+        },
+        {
+          "name": "Teacher-Student 盲走",
+          "tag": "本体感知 · 隐状态估计"
+        }
+      ]
+    },
+    "wholebody": {
+      "id": "wholebody",
+      "label": "全身控制",
+      "en": "Whole-body Control",
+      "icon": "person-standing",
+      "xAxisLabel": "全身复合任务",
+      "yAxisLabel": "全身框架",
+      "desc": "横轴为需要上下肢协同的全身任务，纵轴为分层或端到端全身控制框架。",
+      "scenarios": [
+        {
+          "name": "行进间抓取递送",
+          "tag": "移动操作 · 视觉伺服"
+        },
+        {
+          "name": "低位深蹲搬运重物",
+          "tag": "负载变化 · 关节限位"
+        },
+        {
+          "name": "推门与拉车交互",
+          "tag": "环境约束 · 力位混合"
+        },
+        {
+          "name": "抗扰动单臂精细作业",
+          "tag": "下肢稳态 · 上肢精度"
+        }
+      ],
+      "algorithms": [
+        {
+          "name": "分层解耦 (Nav + Arm)",
+          "tag": "模块化 · 工程可控"
+        },
+        {
+          "name": "端到端全身 RL",
+          "tag": "联合优化 · 动作自然"
+        },
+        {
+          "name": "全身 VLA + 底层跟踪",
+          "tag": "高层语义 + 高频 WBC"
+        }
+      ]
+    }
+  },
+  "experiments": [
+    {
+      "id": "manip-dp-plug-real",
+      "domain": "manipulation",
+      "algorithm": "Diffusion Policy",
+      "scenario": "精密接插件插拔",
+      "env": "Real",
+      "status": "done",
+      "date": "2026-10-12",
+      "successRate": 64,
+      "freq": "15 Hz",
+      "latency": "42 ms",
+      "trials": "32 / 50",
+      "platform": "单臂协作机械臂 + 夹爪 + 3视角 RGB 相机",
+      "views": [
+        "全局第三视角",
+        "腕部特写",
+        "侧视对准"
+      ],
+      "summary": "在固定工装下可完成对准插入，但目标偏移 > 8mm 时容易卡死在插槽边缘。",
+      "failures": [
+        {
+          "label": "插槽边缘卡阻",
+          "ratio": "58%"
+        },
+        {
+          "label": "末端姿态微偏",
+          "ratio": "27%"
+        },
+        {
+          "label": "遮挡导致抖动",
+          "ratio": "15%"
+        }
+      ],
+      "notes": [
+        "采集 200 条遥操作示教（15 Hz），使用 ResNet-18 视觉编码器与 DDIM 16 步推理。",
+        "纯视觉在接触瞬间缺乏力觉反馈，一旦出现 1–2mm 偏移会持续下压触发过载保护。",
+        "下一步：引入腕部微距视角权重或接入触觉反馈做残差修正。"
+      ],
+      "seed": 11,
+      "previewVideo": "",
+      "viewVideos": []
+    },
+    {
+      "id": "manip-dp-plug-sim",
+      "domain": "manipulation",
+      "algorithm": "Diffusion Policy",
+      "scenario": "精密接插件插拔",
+      "env": "Sim",
+      "status": "done",
+      "date": "2026-10-04",
+      "successRate": 78,
+      "freq": "20 Hz",
+      "latency": "28 ms",
+      "trials": "78 / 100",
+      "platform": "Isaac Sim 4.5 + 刚体接触求解器",
+      "views": [
+        "全局第三视角",
+        "腕部特写",
+        "接触力热图"
+      ],
+      "summary": "仿真中几何摩擦可控，收敛快，但未建模线缆拉扯与真实夹爪微滑移。",
+      "failures": [
+        {
+          "label": "初始随机位姿越界",
+          "ratio": "64%"
+        },
+        {
+          "label": "仿真穿透弹开",
+          "ratio": "36%"
+        }
+      ],
+      "notes": [
+        "使用域随机化扰动光照与桌面纹理，Sim 内成功率稳定在 78%。",
+        "仿真接触刚度偏软，导致 Sim-to-Real 迁移时真机更容易发生卡阻。"
+      ],
+      "seed": 12,
+      "previewVideo": "",
+      "viewVideos": []
+    },
+    {
+      "id": "manip-act-plug-real",
+      "domain": "manipulation",
+      "algorithm": "ACT (Action Chunking)",
+      "scenario": "精密接插件插拔",
+      "env": "Real",
+      "status": "done",
+      "date": "2026-10-25",
+      "successRate": 72,
+      "freq": "25 Hz",
+      "latency": "14 ms",
+      "trials": "36 / 50",
+      "platform": "单臂协作机械臂 + 3视角同步采集",
+      "views": [
+        "全局第三视角",
+        "腕部特写",
+        "侧视对准"
+      ],
+      "summary": "推理极快且轨迹平滑，加入时间集成（Temporal Ensemble）后对准阶段抖动明显降低。",
+      "failures": [
+        {
+          "label": "长尾偏差无法回退",
+          "ratio": "50%"
+        },
+        {
+          "label": "多模态动作平均化",
+          "ratio": "35%"
+        },
+        {
+          "label": "光照反光干扰",
+          "ratio": "15%"
+        }
+      ],
+      "notes": [
+        "Chunk size = 40，Temporal Ensemble 系数 k = 0.01，显著改善插入前的微调抖动。",
+        "相比 Diffusion Policy，推理延迟降低约 3 倍，但遇到双峰示教策略时容易取平均而偏离槽位。"
+      ],
+      "seed": 13,
+      "previewVideo": "",
+      "viewVideos": []
+    },
+    {
+      "id": "manip-vla-plug-real",
+      "domain": "manipulation",
+      "algorithm": "VLA-SFT (通用大模型)",
+      "scenario": "精密接插件插拔",
+      "env": "Real",
+      "status": "done",
+      "date": "2026-11-18",
+      "successRate": 84,
+      "freq": "15 Hz",
+      "latency": "62 ms",
+      "trials": "42 / 50",
+      "platform": "单臂协作机械臂 · A800 微调 / RTX 5090 推理",
+      "views": [
+        "全局第三视角",
+        "腕部特写",
+        "侧视对准"
+      ],
+      "summary": "在 400 条高质量多视角数据上全参 SFT，对工装位姿偏移和背景干扰的泛化明显优于小模型。",
+      "failures": [
+        {
+          "label": "按压深度不足未锁紧",
+          "ratio": "50%"
+        },
+        {
+          "label": "推理延迟导致超调",
+          "ratio": "35%"
+        },
+        {
+          "label": "夹爪偏心滑脱",
+          "ratio": "15%"
+        }
+      ],
+      "notes": [
+        "统一 3 视角输入（手腕 + 全局 + 侧视特写），并修正 BGR/RGB 通道顺序后精度提升 14%。",
+        "数据采集阶段加入语音分段提示（pick/align/place/press），显著减少标注噪声。"
+      ],
+      "seed": 14,
+      "previewVideo": "",
+      "viewVideos": []
+    },
+    {
+      "id": "manip-wa-plug-sim",
+      "domain": "manipulation",
+      "algorithm": "World-Action + 触觉 RL",
+      "scenario": "精密接插件插拔",
+      "env": "Sim",
+      "status": "done",
+      "date": "2026-12-08",
+      "successRate": 93,
+      "freq": "30 Hz",
+      "latency": "22 ms",
+      "trials": "93 / 100",
+      "platform": "Isaac Sim + TacEx 视触觉仿真 (UniVTAC)",
+      "views": [
+        "全局第三视角",
+        "腕部特写",
+        "视触觉形变图"
+      ],
+      "summary": "引入高分辨率视触觉表征与 RL 后训练后，即使视觉被遮挡也能通过接触力方向自主纠偏插入。",
+      "failures": [
+        {
+          "label": "极端倾角 (>12°) 滑脱",
+          "ratio": "70%"
+        },
+        {
+          "label": "超时未完成",
+          "ratio": "30%"
+        }
+      ],
+      "notes": [
+        "在 TacEx 环境中先用离线示教做 BC 初始化，再开启 PPO 触觉残差后训练。",
+        "接触纠偏能力大幅提升，下一步重点验证真机视触觉传感器的域迁移。"
+      ],
+      "seed": 15,
+      "previewVideo": "",
+      "viewVideos": []
+    },
+    {
+      "id": "manip-wa-plug-real",
+      "domain": "manipulation",
+      "algorithm": "World-Action + 触觉 RL",
+      "scenario": "精密接插件插拔",
+      "env": "Real",
+      "status": "wip",
+      "date": "2026-12-20",
+      "successRate": 76,
+      "freq": "20 Hz",
+      "latency": "38 ms",
+      "trials": "19 / 25",
+      "platform": "单臂协作机械臂 + 视触觉指尖传感器",
+      "views": [
+        "全局第三视角",
+        "腕部特写",
+        "视触觉原始流"
+      ],
+      "summary": "真机闭环已跑通，卡阻自恢复行为已出现，目前在标定真机触觉归一化统计量。",
+      "failures": [
+        {
+          "label": "触觉光照漂移",
+          "ratio": "60%"
+        },
+        {
+          "label": "动作步长偏保守",
+          "ratio": "40%"
+        }
+      ],
+      "notes": [
+        "重算了单臂 dataset_stats.json 并调优历史帧 stride，真机抖动下降。",
+        "正在补充 80 条主动纠偏恢复数据以拉高真机成功率至 90%+。"
+      ],
+      "seed": 16,
+      "previewVideo": "",
+      "viewVideos": []
+    },
+    {
+      "id": "manip-dp-btn-real",
+      "domain": "manipulation",
+      "algorithm": "Diffusion Policy",
+      "scenario": "按键序列操作",
+      "env": "Real",
+      "status": "done",
+      "date": "2026-10-30",
+      "successRate": 52,
+      "freq": "15 Hz",
+      "latency": "40 ms",
+      "trials": "13 / 25",
+      "platform": "单臂协作机械臂 + 数字面板",
+      "views": [
+        "全局第三视角",
+        "腕部特写"
+      ],
+      "summary": "无语言条件难以区分不同数字组合，仅能在固定单序列下工作。",
+      "failures": [
+        {
+          "label": "按错相邻键位",
+          "ratio": "60%"
+        },
+        {
+          "label": "漏按第二步",
+          "ratio": "40%"
+        }
+      ],
+      "notes": [
+        "纯动作扩散在多指令长程任务中缺少显式记忆，容易在相似视觉状态间混淆阶段。"
+      ],
+      "seed": 21,
+      "previewVideo": "",
+      "viewVideos": []
+    },
+    {
+      "id": "manip-vla-btn-real",
+      "domain": "manipulation",
+      "algorithm": "VLA-SFT (通用大模型)",
+      "scenario": "按键序列操作",
+      "env": "Real",
+      "status": "done",
+      "date": "2026-12-14",
+      "successRate": 88,
+      "freq": "25 Hz",
+      "latency": "48 ms",
+      "trials": "44 / 50",
+      "platform": "单臂协作机械臂 · RTX 5090 实时推理",
+      "views": [
+        "全局第三视角",
+        "腕部特写"
+      ],
+      "summary": "通过自然语言指定任意按键顺序，历史帧上下文有效避免了重复按键和跳步。",
+      "failures": [
+        {
+          "label": "按压力度偏轻未触发",
+          "ratio": "65%"
+        },
+        {
+          "label": "反光导致数字误识别",
+          "ratio": "35%"
+        }
+      ],
+      "notes": [
+        "将双臂模型维度裁剪适配到单臂，调整 25 Hz 历史帧采样间隔后，长程顺序准确率大幅提高。"
+      ],
+      "seed": 22,
+      "previewVideo": "",
+      "viewVideos": []
+    },
+    {
+      "id": "manip-wa-btn-real",
+      "domain": "manipulation",
+      "algorithm": "World-Action + 触觉 RL",
+      "scenario": "按键序列操作",
+      "env": "Real",
+      "status": "planned",
+      "date": "2026-12-28",
+      "successRate": null,
+      "freq": "25 Hz",
+      "latency": "-",
+      "trials": "计划中",
+      "platform": "单臂协作机械臂 + 触觉指尖",
+      "views": [
+        "全局第三视角",
+        "腕部特写"
+      ],
+      "summary": "计划接入按键回弹的触觉信号，彻底解决“轻触未触发”的失败模式。",
+      "failures": [],
+      "notes": [
+        "预期目标：通过触觉峰值判断是否按下成功，失败时自动补按一次。"
+      ],
+      "seed": 23,
+      "previewVideo": "",
+      "viewVideos": []
+    },
+    {
+      "id": "manip-act-flip-sim",
+      "domain": "manipulation",
+      "algorithm": "ACT (Action Chunking)",
+      "scenario": "非抓取翻转重定位",
+      "env": "Sim",
+      "status": "done",
+      "date": "2026-11-05",
+      "successRate": 68,
+      "freq": "30 Hz",
+      "latency": "12 ms",
+      "trials": "68 / 100",
+      "platform": "ManiSkill3 + 工业零件刚体库",
+      "views": [
+        "全局第三视角",
+        "侧视动力学"
+      ],
+      "summary": "能利用桌面边缘完成标准方块的推动翻转，但面对异形零件泛化较差。",
+      "failures": [
+        {
+          "label": "推力过大零件飞出",
+          "ratio": "55%"
+        },
+        {
+          "label": "卡在半翻状态",
+          "ratio": "45%"
+        }
+      ],
+      "notes": [
+        "非抓取操作对接触点摩擦极其敏感，纯监督模仿学习缺乏在线力矩调整。"
+      ],
+      "seed": 31,
+      "previewVideo": "",
+      "viewVideos": []
+    },
+    {
+      "id": "manip-wa-flip-sim",
+      "domain": "manipulation",
+      "algorithm": "World-Action + 触觉 RL",
+      "scenario": "非抓取翻转重定位",
+      "env": "Sim",
+      "status": "wip",
+      "date": "2026-12-19",
+      "successRate": 85,
+      "freq": "50 Hz",
+      "latency": "18 ms",
+      "trials": "85 / 100",
+      "platform": "MuJoCo / TacSL 接触仿真",
+      "views": [
+        "全局第三视角",
+        "侧视动力学",
+        "接触力分布"
+      ],
+      "summary": "利用世界模型预测零件翻滚后的稳定姿态，RL 策略学会利用挡板和夹爪侧面辅助翻转。",
+      "failures": [
+        {
+          "label": "细长件滚动失控",
+          "ratio": "75%"
+        },
+        {
+          "label": "奖励黑客（蹭边缘）",
+          "ratio": "25%"
+        }
+      ],
+      "notes": [
+        "正在精调翻转角动量惩罚项，避免仿真策略利用不真实的瞬时高冲击力。"
+      ],
+      "seed": 32,
+      "previewVideo": "",
+      "viewVideos": []
+    },
+    {
+      "id": "manip-vla-cable-real",
+      "domain": "manipulation",
+      "algorithm": "VLA-SFT (通用大模型)",
+      "scenario": "柔性线缆理顺",
+      "env": "Real",
+      "status": "wip",
+      "date": "2026-12-16",
+      "successRate": 58,
+      "freq": "15 Hz",
+      "latency": "65 ms",
+      "trials": "15 / 26",
+      "platform": "单臂协作机械臂 + 桌面双目",
+      "views": [
+        "全局第三视角",
+        "腕部特写"
+      ],
+      "summary": "能识别线缆打结区域并执行初步拉直，但线缆弹性回弹容易导致重复抓取。",
+      "failures": [
+        {
+          "label": "夹爪抓空细线",
+          "ratio": "50%"
+        },
+        {
+          "label": "拉扯后二次缠绕",
+          "ratio": "50%"
+        }
+      ],
+      "notes": [
+        "需要增加多步状态记忆与更细粒度的腕部深度信息。"
+      ],
+      "seed": 41,
+      "previewVideo": "",
+      "viewVideos": []
+    },
+    {
+      "id": "loco-mpc-stair-sim",
+      "domain": "locomotion",
+      "algorithm": "WBC-MPC (模型预测)",
+      "scenario": "连续楼梯攀爬",
+      "env": "Sim",
+      "status": "done",
+      "date": "2026-09-18",
+      "successRate": 82,
+      "freq": "200 Hz",
+      "latency": "3.2 ms",
+      "trials": "82 / 100",
+      "platform": "MuJoCo · 29-DoF 人形模型",
+      "views": [
+        "侧视步态",
+        "足端接触力"
+      ],
+      "summary": "在已知精确高程图条件下步态规范、能耗低，但高度估计误差 > 2cm 时易绊倒。",
+      "failures": [
+        {
+          "label": "台阶边缘踢脚",
+          "ratio": "70%"
+        },
+        {
+          "label": "QP 求解超时",
+          "ratio": "30%"
+        }
+      ],
+      "notes": [
+        "基于质心动力学 SRBD 模型做 MPC，适合结构化楼梯基准对比。"
+      ],
+      "seed": 51,
+      "previewVideo": "",
+      "viewVideos": []
+    },
+    {
+      "id": "loco-rl-stair-sim",
+      "domain": "locomotion",
+      "algorithm": "Isaac RL (PPO)",
+      "scenario": "连续楼梯攀爬",
+      "env": "Sim",
+      "status": "done",
+      "date": "2026-11-02",
+      "successRate": 96,
+      "freq": "50 Hz",
+      "latency": "1.8 ms",
+      "trials": "192 / 200",
+      "platform": "Isaac Lab · 4096 并行环境",
+      "views": [
+        "侧视步态",
+        "足端接触力",
+        "关节力矩"
+      ],
+      "summary": "通过课程学习（Curriculum）从 5cm 逐步提升到 20cm 台阶，抗高度误差能力极强。",
+      "failures": [
+        {
+          "label": "极窄踏面滑落",
+          "ratio": "100%"
+        }
+      ],
+      "notes": [
+        "加入对称性奖励与抬脚高度约束，消除 RL 常见的“跛脚”步态。"
+      ],
+      "seed": 52,
+      "previewVideo": "",
+      "viewVideos": []
+    },
+    {
+      "id": "loco-rl-stair-real",
+      "domain": "locomotion",
+      "algorithm": "Isaac RL (PPO)",
+      "scenario": "连续楼梯攀爬",
+      "env": "Real",
+      "status": "wip",
+      "date": "2026-12-15",
+      "successRate": 80,
+      "freq": "50 Hz",
+      "latency": "2.4 ms",
+      "trials": "16 / 20",
+      "platform": "全尺寸人形机器人样机 + IMU",
+      "views": [
+        "侧视步态",
+        "本体状态曲线"
+      ],
+      "summary": "零样本部署到真机已能稳定上 15cm 室内楼梯，正在收紧踝关节 PD 阻尼以减少着地冲击。",
+      "failures": [
+        {
+          "label": "下楼时前倾过快",
+          "ratio": "75%"
+        },
+        {
+          "label": "膝关节力矩饱和",
+          "ratio": "25%"
+        }
+      ],
+      "notes": [
+        "实测仿真与真机电机延迟相差约 12ms，训练中加入随机动作延迟域随机化后显著改善。"
+      ],
+      "seed": 53,
+      "previewVideo": "",
+      "viewVideos": []
+    },
+    {
+      "id": "loco-ts-stair-sim",
+      "domain": "locomotion",
+      "algorithm": "Teacher-Student 盲走",
+      "scenario": "连续楼梯攀爬",
+      "env": "Sim",
+      "status": "done",
+      "date": "2026-11-24",
+      "successRate": 91,
+      "freq": "50 Hz",
+      "latency": "2.1 ms",
+      "trials": "91 / 100",
+      "platform": "Isaac Lab · 无视觉纯本体",
+      "views": [
+        "侧视步态",
+        "隐状态 PCA"
+      ],
+      "summary": "仅靠历史 20 帧本体感知蒸馏特权高程信息，在完全无相机条件下碰触试探并跨越台阶。",
+      "failures": [
+        {
+          "label": "连续超高台阶卡脚",
+          "ratio": "100%"
+        }
+      ],
+      "notes": [
+        "Student 采用 1D-CNN + GRU 编码历史关节位置与角速度，隐空间能清晰分离平地与楼梯状态。"
+      ],
+      "seed": 54,
+      "previewVideo": "",
+      "viewVideos": []
+    },
+    {
+      "id": "loco-ts-slip-real",
+      "domain": "locomotion",
+      "algorithm": "Teacher-Student 盲走",
+      "scenario": "碎石与湿滑路面",
+      "env": "Real",
+      "status": "done",
+      "date": "2026-12-03",
+      "successRate": 86,
+      "freq": "50 Hz",
+      "latency": "2.3 ms",
+      "trials": "26 / 30",
+      "platform": "人形样机 · 户外碎石与湿瓷砖",
+      "views": [
+        "侧视步态",
+        "打滑估计"
+      ],
+      "summary": "打滑瞬间能快速缩短步幅、降低质心并调整摆动腿落点，鲁棒性明显优于固定步态。",
+      "failures": [
+        {
+          "label": "双足同时侧滑",
+          "ratio": "100%"
+        }
+      ],
+      "notes": [
+        "域随机化摩擦系数范围设为 [0.15, 1.2]，有效覆盖湿滑瓷砖场景。"
+      ],
+      "seed": 61,
+      "previewVideo": "",
+      "viewVideos": []
+    },
+    {
+      "id": "loco-mpc-push-sim",
+      "domain": "locomotion",
+      "algorithm": "WBC-MPC (模型预测)",
+      "scenario": "侧向外力冲击",
+      "env": "Sim",
+      "status": "done",
+      "date": "2026-10-10",
+      "successRate": 74,
+      "freq": "200 Hz",
+      "latency": "3.5 ms",
+      "trials": "74 / 100",
+      "platform": "MuJoCo · 侧向 120N·0.2s 脉冲推力",
+      "views": [
+        "侧视步态",
+        "质心零力矩点"
+      ],
+      "summary": "小幅扰动恢复极其优雅，但大冲量下 Capture Point 超出步长边界时易失稳。",
+      "failures": [
+        {
+          "label": "跨步碰撞自干涉",
+          "ratio": "60%"
+        },
+        {
+          "label": "踝关节力矩超限",
+          "ratio": "40%"
+        }
+      ],
+      "notes": [
+        "用于验证物理极限与 RL 策略的恢复速度基线。"
+      ],
+      "seed": 71,
+      "previewVideo": "",
+      "viewVideos": []
+    },
+    {
+      "id": "loco-rl-push-real",
+      "domain": "locomotion",
+      "algorithm": "Isaac RL (PPO)",
+      "scenario": "侧向外力冲击",
+      "env": "Real",
+      "status": "done",
+      "date": "2026-12-09",
+      "successRate": 92,
+      "freq": "50 Hz",
+      "latency": "2.0 ms",
+      "trials": "23 / 25",
+      "platform": "人形样机 · 侧向实测推击",
+      "views": [
+        "侧视步态",
+        "质心恢复曲线"
+      ],
+      "summary": "被猛推后自动跨出大步并配合双臂挥动抵消角动量，2 秒内恢复站立平衡。",
+      "failures": [
+        {
+          "label": "连续二次同向推击",
+          "ratio": "100%"
+        }
+      ],
+      "notes": [
+        "上身手臂自由度纳入 RL 控制后，抗冲击上限提升约 35%。"
+      ],
+      "seed": 72,
+      "previewVideo": "",
+      "viewVideos": []
+    },
+    {
+      "id": "loco-rl-run-sim",
+      "domain": "locomotion",
+      "algorithm": "Isaac RL (PPO)",
+      "scenario": "高速奔跑与急转",
+      "env": "Sim",
+      "status": "wip",
+      "date": "2026-12-21",
+      "successRate": 79,
+      "freq": "50 Hz",
+      "latency": "1.9 ms",
+      "trials": "79 / 100",
+      "platform": "Isaac Lab · 目标速度 3.2 m/s",
+      "views": [
+        "侧视步态",
+        "关节功率"
+      ],
+      "summary": "直线奔跑已达 3.1 m/s 且存在明显腾空相，正在优化高速 90° 急转时的躯干滚转角。",
+      "failures": [
+        {
+          "label": "急转离心侧翻",
+          "ratio": "80%"
+        },
+        {
+          "label": "电机温升/力矩约束超标",
+          "ratio": "20%"
+        }
+      ],
+      "notes": [
+        "下一步加入参考人类奔跑动捕先验（AMP），提升步态拟人度并降低峰值能耗。"
+      ],
+      "seed": 81,
+      "previewVideo": "",
+      "viewVideos": []
+    },
+    {
+      "id": "wb-decoupled-fetch-real",
+      "domain": "wholebody",
+      "algorithm": "分层解耦 (Nav + Arm)",
+      "scenario": "行进间抓取递送",
+      "env": "Real",
+      "status": "done",
+      "date": "2026-10-22",
+      "successRate": 78,
+      "freq": "15 Hz / 50 Hz",
+      "latency": "45 ms",
+      "trials": "21 / 27",
+      "platform": "轮足/人形底座 + 单臂视觉伺服",
+      "views": [
+        "全身动力学",
+        "腕部视角"
+      ],
+      "summary": "走停分离（先导航到位、站稳再伸手抓取），工程落地快但整体节拍慢、过渡僵硬。",
+      "failures": [
+        {
+          "label": "底盘定位误差超出臂展",
+          "ratio": "65%"
+        },
+        {
+          "label": "状态机切换卡顿",
+          "ratio": "35%"
+        }
+      ],
+      "notes": [
+        "作为全身协同任务的可靠工程基线，适合排查高层感知与底层执行的各自瓶颈。"
+      ],
+      "seed": 91,
+      "previewVideo": "",
+      "viewVideos": []
+    },
+    {
+      "id": "wb-e2e-fetch-sim",
+      "domain": "wholebody",
+      "algorithm": "端到端全身 RL",
+      "scenario": "行进间抓取递送",
+      "env": "Sim",
+      "status": "done",
+      "date": "2026-11-28",
+      "successRate": 89,
+      "freq": "50 Hz",
+      "latency": "2.5 ms",
+      "trials": "89 / 100",
+      "platform": "Isaac Lab · 29-DoF 全身联合控制",
+      "views": [
+        "全身动力学",
+        "末端跟踪误差"
+      ],
+      "summary": "能够在行走减速的同时自然探身伸手抓取，无需停顿，任务耗时比分层方案缩短 42%。",
+      "failures": [
+        {
+          "label": "高速接近时手部碰撞桌面",
+          "ratio": "60%"
+        },
+        {
+          "label": "末端姿态偏差",
+          "ratio": "40%"
+        }
+      ],
+      "notes": [
+        "采用末端 6D Pose 跟踪奖励 + 下肢速度指令联合训练，腰部俯仰与迈步自然耦合。"
+      ],
+      "seed": 92,
+      "previewVideo": "",
+      "viewVideos": []
+    },
+    {
+      "id": "wb-vla-fetch-sim",
+      "domain": "wholebody",
+      "algorithm": "全身 VLA + 底层跟踪",
+      "scenario": "行进间抓取递送",
+      "env": "Sim",
+      "status": "wip",
+      "date": "2026-12-18",
+      "successRate": 74,
+      "freq": "10 Hz / 50 Hz",
+      "latency": "75 ms",
+      "trials": "37 / 50",
+      "platform": "Isaac Sim · 异步双频架构",
+      "views": [
+        "全身动力学",
+        "头部第一视角"
+      ],
+      "summary": "高层 VLA 输出质心速度与双手目标轨迹，底层 50 Hz RL 负责全身平衡跟踪，已支持开放语言指令。",
+      "failures": [
+        {
+          "label": "高低频异步抖动",
+          "ratio": "55%"
+        },
+        {
+          "label": "目标物移出视野",
+          "ratio": "45%"
+        }
+      ],
+      "notes": [
+        "在高层指令与底层跟踪间引入低通轨迹插值器后，全身晃动明显减弱。"
+      ],
+      "seed": 93,
+      "previewVideo": "",
+      "viewVideos": []
+    },
+    {
+      "id": "wb-e2e-squat-real",
+      "domain": "wholebody",
+      "algorithm": "端到端全身 RL",
+      "scenario": "低位深蹲搬运重物",
+      "env": "Real",
+      "status": "done",
+      "date": "2026-12-06",
+      "successRate": 84,
+      "freq": "50 Hz",
+      "latency": "2.6 ms",
+      "trials": "21 / 25",
+      "platform": "人形样机 · 5kg 未知质心箱体",
+      "views": [
+        "全身动力学",
+        "质心投影与力矩"
+      ],
+      "summary": "能下蹲至距地面 25cm 抱起 5kg 箱体并起身行走，起身瞬间自动微调躯干后仰抵消前倾力矩。",
+      "failures": [
+        {
+          "label": "单手打滑偏载倾倒",
+          "ratio": "100%"
+        }
+      ],
+      "notes": [
+        "在仿真中对箱体质量 [1kg, 8kg] 与质心偏移做域随机化，真机对未知重量适应良好。"
+      ],
+      "seed": 101,
+      "previewVideo": "",
+      "viewVideos": []
+    },
+    {
+      "id": "wb-decoupled-door-sim",
+      "domain": "wholebody",
+      "algorithm": "分层解耦 (Nav + Arm)",
+      "scenario": "推门与拉车交互",
+      "env": "Sim",
+      "status": "done",
+      "date": "2026-11-11",
+      "successRate": 62,
+      "freq": "20 Hz / 100 Hz",
+      "latency": "22 ms",
+      "trials": "62 / 100",
+      "platform": "MuJoCo · 铰链门 + 弹簧阻尼",
+      "views": [
+        "全身动力学",
+        "门把手交互力"
+      ],
+      "summary": "遇到较重弹簧门时，下肢无法主动前倾借力，容易被门弹回。",
+      "failures": [
+        {
+          "label": "手臂力矩不足被顶回",
+          "ratio": "70%"
+        },
+        {
+          "label": "过门框时脚部擦碰",
+          "ratio": "30%"
+        }
+      ],
+      "notes": [
+        "明显体现出分层解耦在强物理交互任务中的局限性：上下肢无法共享重心势能。"
+      ],
+      "seed": 111,
+      "previewVideo": "",
+      "viewVideos": []
+    },
+    {
+      "id": "wb-e2e-door-sim",
+      "domain": "wholebody",
+      "algorithm": "端到端全身 RL",
+      "scenario": "推门与拉车交互",
+      "env": "Sim",
+      "status": "done",
+      "date": "2026-12-11",
+      "successRate": 90,
+      "freq": "50 Hz",
+      "latency": "2.4 ms",
+      "trials": "90 / 100",
+      "platform": "Isaac Lab · 重型阻尼门与手推车",
+      "views": [
+        "全身动力学",
+        "交互接触力"
+      ],
+      "summary": "策略自发涌现出“身体前倾压重 + 迈步顶住门板”的全身借力动作。",
+      "failures": [
+        {
+          "label": "门把手脱手",
+          "ratio": "100%"
+        }
+      ],
+      "notes": [
+        "证明端到端全身 RL 在高阻抗环境交互任务中的显著优势。"
+      ],
+      "seed": 112,
+      "previewVideo": "",
+      "viewVideos": []
+    },
+    {
+      "id": "wb-vla-precise-real",
+      "domain": "wholebody",
+      "algorithm": "全身 VLA + 底层跟踪",
+      "scenario": "抗扰动单臂精细作业",
+      "env": "Real",
+      "status": "planned",
+      "date": "2027-01-10",
+      "successRate": null,
+      "freq": "20 Hz / 50 Hz",
+      "latency": "-",
+      "trials": "计划中",
+      "platform": "人形样机 + 上身精密操作策略",
+      "views": [
+        "全身动力学",
+        "腕部特写"
+      ],
+      "summary": "计划将上身操作的精密插拔 VLA 与下肢抗扰动站立控制打通，实现站立微扰下的稳定作业。",
+      "failures": [],
+      "notes": [
+        "关键挑战：将下肢微晃通过上半身逆运动学/策略前馈实时补偿，保持末端位置抖动 < 2mm。"
+      ],
+      "seed": 121,
+      "previewVideo": "",
+      "viewVideos": []
+    }
+  ]
+}
